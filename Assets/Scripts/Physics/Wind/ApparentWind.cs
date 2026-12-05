@@ -36,8 +36,14 @@ namespace FoilRacing.Wind
         // Nur für Anzeige: AWS in Knoten.
         public float SpeedKnots => WindUnits.MetersPerSecondToKnots(SpeedMetersPerSecond);
 
+        // Flaute an Bord: kein messbarer scheinbarer Wind. Dann sind DirectionFromDegrees und
+        // AngleToHeadingDegrees bedeutungslos (beide 0) und dürfen nicht ausgewertet werden.
+        public bool IsCalm => SpeedMetersPerSecond < WindMath.CalmThresholdMetersPerSecond;
+
         public override string ToString()
         {
+            if (IsCalm)
+                return "AWS 0,00 m/s (Flaute) – keine Richtung definiert";
             return $"AWS {SpeedMetersPerSecond:F2} m/s ({SpeedKnots:F1} kn), " +
                    $"aus {DirectionFromDegrees:F1}°, AWA {AngleToHeadingDegrees:F1}°";
         }

@@ -86,11 +86,35 @@ namespace FoilRacing.EditorTools
             // 5e) Genau mit dem Wind, gleich schnell (8 m/s nach Süden) → Flaute an Bord.
             ApparentWind calm = WindMath.ComputeApparentWind(northWind8, new Vector3(0, 0, -8), 180f);
             CheckValue("Mitwind gleich schnell: AWS = 0", calm.SpeedMetersPerSecond, 0f, SpeedTolerance);
+            CheckTrue("Mitwind gleich schnell: IsCalm = true", calm.IsCalm);
+            CheckTrue("Referenzbeispiel: IsCalm = false", !reference.IsCalm);
 
             // 5f) Senkrechte Bewegung (z. B. Abheben aufs Foil) wird vorerst ignoriert.
             ApparentWind vertical = WindMath.ComputeApparentWind(northWind8, new Vector3(10, 3, 0), 90f);
             CheckValue("Senkrechter Anteil ignoriert: AWS ≈ 12,81 m/s",
                 vertical.SpeedMetersPerSecond, 12.806f, SpeedTolerance);
+
+            // ---------- 6. ConstantWindField (Windmodell über IWindProvider) ----------
+            float twelveKnots = WindUnits.KnotsToMetersPerSecond(12f);
+            IWindProvider field = new ConstantWindField(twelveKnots, 0f); // nur über das Interface nutzen
+
+            Vector3 atOrigin = field.GetWindVelocity(Vector3.zero, 0.0);
+            CheckVector("Feld: 12 kn aus Nord → (0, 0, -6,173) m/s", atOrigin, new Vector3(0f, 0f, -6.17333f));
+
+            Vector3 elsewhere = field.GetWindVelocity(new Vector3(500f, 10f, -300f), 3600.5);
+            CheckVector("Feld: anderer Ort und andere Zeit → gleicher Wind", elsewhere, atOrigin);
+            CheckTrue("Feld: gleiche Frage → exakt gleiche Antwort",
+                field.GetWindVelocity(Vector3.zero, 0.0) == atOrigin);
+
+            var westWind = new ConstantWindField(5f, 270f);
+            CheckVector("Feld: 5 m/s aus West strömt nach +X",
+                westWind.GetWindVelocity(Vector3.zero, 0.0), new Vector3(5f, 0f, 0f));
+
+            westWind.Set(5f, 370f);
+            CheckAngle("Feld: Richtung 370° wird zu 10° normiert", westWind.DirectionFromDegrees, 10f);
+
+            CheckThrows("Feld: negative Windstärke wird abgelehnt", () => new ConstantWindField(-1f, 0f));
+            CheckThrows("Feld: NaN-Richtung wird abgelehnt", () => new ConstantWindField(5f, float.NaN));
 
             // ---------- Zusammenfassung ----------
             string summary = $"[WindSelfTest] ===== Ergebnis: {passed} bestanden, {failed} fehlgeschlagen =====";
@@ -116,6 +140,25 @@ namespace FoilRacing.EditorTools
         {
             Report(name, Vector3.Distance(actual, expected) <= 0.0001f,
                    actual.ToString("F3"), expected.ToString("F3"));
+        }
+
+        static void CheckTrue(string name, bool condition)
+        {
+            Report(name, condition, condition ? "true" : "false", "true");
+        }
+
+        // Erwartet, dass 'action' eine ArgumentException (oder Unterart) auslöst.
+        static void CheckThrows(string name, System.Action action)
+        {
+            try
+            {
+                action();
+                Report(name, false, "keine Exception", "ArgumentException");
+            }
+            catch (System.ArgumentException)
+            {
+                Report(name, true, "ArgumentException", "ArgumentException");
+            }
         }
 
         static void Report(string name, bool ok, string actual, string expected)
