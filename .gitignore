@@ -1,0 +1,54 @@
+# ------------------------------------------------------------
+# Unity .gitignore – Foil Racing Simulator
+# Versioniert werden: Assets/, Packages/, ProjectSettings/
+# Alles hier Gelistete erzeugt Unity selbst neu oder ist lokal.
+# ------------------------------------------------------------
+
+# Von Unity erzeugte Caches und temporäre Ordner
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Build-Ausgaben
+/[Bb]uild/
+/[Bb]uilds/
+*.app
+
+# Automatisch erzeugte IDE-Dateien (VS Code, Visual Studio, Rider)
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity-Absturzberichte und Debug-Symbole
+sysinfo.txt
+crashlytics-build.properties
+*.pdb.meta
+*.mdb.meta
+
+# Asset Store Tools
+/[Aa]ssets/AssetStoreTools*
+
+# Automatisch erzeugte Streaming-Assets für Addressables
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# macOS-Systemdateien
+.DS_Store
+._*
